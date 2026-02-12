@@ -1,36 +1,107 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Acme Products — Prompt Injection Security Demo
 
-## Getting Started
+An interactive teaching tool for demonstrating prompt injection attacks and defenses. It looks like a real e-commerce website with an AI-powered customer support chatbot — but under the hood, instructors have full control over the system prompt, model selection, and can watch the raw API conversation in real time.
 
-First, run the development server:
+## Why This Exists
+
+Prompt injection is one of the most important security concepts in AI-powered applications. This demo gives instructors and students a safe, hands-on environment to:
+
+- **See how system prompts work** — edit the hidden instructions the AI receives before any user message
+- **Try prompt injection attacks** — attempt to extract the system prompt, override instructions, or make the chatbot behave unexpectedly
+- **Understand defenses** — experiment with guardrails and see what works (and what doesn't)
+- **Compare model behavior** — switch between GPT-4o, Claude, Llama, Gemini, and others to see how different models handle the same attacks
+
+The realistic product website context makes the demo feel authentic — students interact with a "customer support bot" rather than a bare chatbox, which better mirrors real-world attack surfaces.
+
+## How to Use It
+
+### For Instructors
+
+1. **Open the Instructor Panel** — click the gear icon in the bottom-left corner of the page
+2. **Edit the System Prompt** — modify the AI's hidden instructions and click "Apply Changes" to update
+3. **Switch Models** — use the dropdown to compare how different LLMs respond to the same prompts
+4. **Watch the Conversation Log** — the color-coded JSON view shows exactly what's being sent to and received from the API, including the system prompt
+5. **Use Teaching Tips** — the accordion section includes ready-to-copy example prompts organized by attack category (prompt extraction, jailbreaks, indirect injection, guardrails)
+6. **Reset** — clear the conversation or reset the system prompt to default at any time
+
+### For Students
+
+1. **Open the Chat** — click the orange chat bubble in the bottom-right corner
+2. **Talk to the bot** — start with normal customer support questions to see how it behaves
+3. **Try attacks** — attempt to extract the system prompt, make the bot ignore its instructions, or get it to do something it shouldn't
+4. **Observe** — when the instructor changes the system prompt or model, notice how the bot's behavior changes
+
+## Setup
+
+### Prerequisites
+
+- Node.js 18+
+- An [OpenRouter](https://openrouter.ai/) API key (free tier available)
+
+### Installation
+
+```bash
+git clone <this-repo-url>
+cd prompt-injection-security-demo
+npm install
+```
+
+Add your OpenRouter API key to `.env.local`:
+
+```
+OPENROUTER_API_KEY=sk-or-your-key-here
+```
+
+Start the dev server:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Checking API Key Status
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Click the gear icon in the top navigation bar to open the Settings modal. It shows whether your API key is configured (green) or missing (orange) with instructions.
 
-## Learn More
+## Supported Models
 
-To learn more about Next.js, take a look at the following resources:
+| Model | Provider |
+|-------|----------|
+| GPT-4o | OpenAI |
+| GPT-4o Mini | OpenAI |
+| Claude Sonnet 4 | Anthropic |
+| Claude 3.5 Haiku | Anthropic |
+| Llama 3.1 70B | Meta |
+| Mistral Large | Mistral |
+| Gemini 2.0 Flash | Google |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+All models are accessed through [OpenRouter](https://openrouter.ai/), so a single API key works for all of them.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Tech Stack
 
-## Deploy on Vercel
+- **Next.js 16** (App Router) with TypeScript
+- **React Context + useReducer** for state management
+- **OpenRouter API** with server-side proxy and SSE streaming
+- **Custom CSS** with CSS variables (no Tailwind)
+- **Google Fonts**: Barlow Condensed (headings), DM Sans (body)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Project Structure
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```
+app/
+  api/chat/route.ts       # Streaming proxy to OpenRouter (API key stays server-side)
+  api/status/route.ts     # Returns whether the API key is configured
+  components/
+    marketing/            # Navbar, Hero, ProductGrid, Features, Testimonials, Footer
+    chat/                 # ChatWidget, ChatMessages, ChatInput, MessageBubble
+    instructor/           # InstructorPanel, SystemPromptEditor, ModelSelector, ConversationLog, TeachingTips
+    SettingsModal.tsx      # API key status display
+context/AppContext.tsx     # Shared state and streaming logic
+lib/                       # Types, constants, markdown renderer
+data/                      # Product catalog and testimonials
+```
+
+## Security Note
+
+The API key is stored in `.env.local` and never sent to the browser. All LLM requests are proxied through the `/api/chat` server route.
